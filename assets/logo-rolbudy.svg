@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="rolbudaGrad" x1="96" y1="64" x2="416" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#1b85b8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 74C198 74 148 84 126 94C121 96 118 101 118 107V252C118 338 169 401 250 436C254 438 258 438 262 436C343 401 394 338 394 252V107C394 101 391 96 386 94C364 84 314 74 256 74Z" stroke="url(#rolbudaGrad)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M132 304L238 340V424C181 395 144 353 132 304Z" fill="url(#rolbudaGrad)"/>
+  <path d="M380 304L274 340V424C331 395 368 353 380 304Z" fill="url(#rolbudaGrad)"/>
+  <rect x="246" y="340" width="20" height="90" rx="4" fill="url(#rolbudaGrad)"/>
+  <rect x="252" y="294" width="8" height="52" rx="4" fill="url(#rolbudaGrad)"/>
+  <path d="M252 288C222 286 204 268 202 250C226 248 246 262 252 288Z" fill="url(#rolbudaGrad)"/>
+  <path d="M260 288C290 286 308 268 310 250C286 248 266 262 260 288Z" fill="url(#rolbudaGrad)"/>
+  <path d="M252 254C222 250 204 232 202 214C226 212 246 226 252 254Z" fill="url(#rolbudaGrad)"/>
+  <path d="M260 254C290 250 308 232 310 214C286 212 266 226 260 254Z" fill="url(#rolbudaGrad)"/>
+  <path d="M252 220C222 216 204 198 202 180C226 178 246 192 252 220Z" fill="url(#rolbudaGrad)"/>
+  <path d="M260 220C290 216 308 198 310 180C286 178 266 192 260 220Z" fill="url(#rolbudaGrad)"/>
+  <path d="M252 186C224 182 206 164 204 148C228 146 246 160 252 186Z" fill="url(#rolbudaGrad)"/>
+  <path d="M260 186C288 182 306 164 308 148C284 146 266 160 260 186Z" fill="url(#rolbudaGrad)"/>
+  <path d="M242 152L233 82M251 164L248 80M261 164L264 80M270 152L279 82" stroke="url(#rolbudaGrad)" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

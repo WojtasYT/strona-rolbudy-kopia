@@ -1,10 +1,11 @@
 {
-  "name": "Rolbuda",
+  "name": "Rolbuda OS · PZS 2 Pszczyna",
   "short_name": "Rolbuda",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#102033",
+  "background_color": "#070d17",
+  "theme_color": "#070d17",
+  "lang": "pl-PL",
   "icons": [
     {
       "src": "assets/icon-192.png",
@@ -19,5 +20,31 @@
       "purpose": "any"
     }
   ],
-  "description": "Nieformalna aplikacja szkolna PZS 2 Pszczyna z zastępstwami, planem i szybkimi informacjami."
+  "shortcuts": [
+    {
+      "name": "Zastępstwa na dziś",
+      "short_name": "Zastępstwa",
+      "url": "./#zastepstwa",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Plan Lekcji 2.0",
+      "short_name": "Plan",
+      "url": "./#plan",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Wolne Sale i Kampus",
+      "short_name": "Kampus",
+      "url": "./#kampus",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Busy Szymanowskiego",
+      "short_name": "Busy",
+      "url": "./#aktualnosci",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "description": "Niezależny portal i aplikacja PWA PZS 2 Pszczyna: zastępstwa zsynchronizowane z planem, dzwonki na żywo, wolne sale, busy i narzędzia przetrwania ucznia."
 }

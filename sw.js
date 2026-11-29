@@ -1,47 +1,54 @@
-const CACHE_NAME = "pzs2-cache-v9";
+const CACHE_NAME = "pzs2-rolbuda-os-v13";
 
 const STATIC_ASSETS = [
-  "/",
-  "/index.html",
-  "/style.css",
-  "/script.js",
-  "/manifest.json",
-  "/sitemap.xml",
-  "/assets/favicon.png",
-  "/assets/logo-rolbudy.png",
-  "/assets/school-placeholder.jpg"
+  "./",
+  "./index.html",
+  "./style.css",
+  "./script.js",
+  "./engine/seedData.js",
+  "./engine/knowledge.js",
+  "./engine/scanner.js",
+  "./engine/examLab.js",
+  "./engine/toolkit.js",
+  "./engine/canvasFX.js",
+  "./manifest.json",
+  "./sitemap.xml",
+  "./assets/favicon.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/logo-rolbudy.png",
+  "./assets/logo-rolbudy.svg",
+  "./assets/school-placeholder.jpg"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(STATIC_ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
-
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
+    caches.keys().then((keys) =>
       Promise.all(
-        keys.map(key => {
+        keys.map((key) => {
           if (key !== CACHE_NAME) {
             return caches.delete(key);
           }
+          return Promise.resolve();
         })
       )
     )
   );
-
   self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
   const url = new URL(event.request.url);
 
-  // API — network first
   if (
     url.pathname.includes("/api/substitutions") ||
     url.pathname.includes("/api/news") ||
@@ -53,60 +60,55 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Reszta — cache first
   event.respondWith(cacheFirst(event.request));
 });
 
 async function cacheFirst(request) {
   const cached = await caches.match(request);
-
   if (cached) {
+    fetch(request).then(async (fresh) => {
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        cache.put(request, fresh.clone());
+      }
+    }).catch(() => {});
     return cached;
   }
 
   try {
     const response = await fetch(request);
-
-    const cache = await caches.open(CACHE_NAME);
-    cache.put(request, response.clone());
-
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch {
-    return caches.match("/index.html");
+    return caches.match("./index.html");
   }
 }
 
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-
-    const cache = await caches.open(CACHE_NAME);
-    cache.put(request, response.clone());
-
+    if (response && response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch {
     const cached = await caches.match(request);
-
     if (cached) {
       return cached;
     }
-
     return new Response(
-      JSON.stringify({
-        offline: true
-      }),
-      {
-        headers: {
-          "Content-Type": "application/json"
-        }
-      }
+      JSON.stringify({ offline: true }),
+      { headers: { "Content-Type": "application/json" } }
     );
   }
 }
 
 self.addEventListener("push", (event) => {
   let payload = {};
-
   try {
     payload = event.data ? event.data.json() : {};
   } catch {
@@ -115,16 +117,17 @@ self.addEventListener("push", (event) => {
     };
   }
 
+  const scopeBase = self.registration.scope || self.location.href;
   const title = payload.title || "Rolbuda";
   const options = {
     body: payload.body || "Sprawdź najnowsze informacje w aplikacji.",
-    icon: payload.icon || "/assets/icon-192.png",
-    badge: payload.badge || "/assets/favicon.png",
+    icon: payload.icon || new URL("./assets/icon-192.png", scopeBase).href,
+    badge: payload.badge || new URL("./assets/favicon.png", scopeBase).href,
     tag: payload.tag || "rolbuda-update",
     renotify: Boolean(payload.renotify),
     requireInteraction: Boolean(payload.requireInteraction),
     data: {
-      url: payload.url || "/"
+      url: payload.url || "./"
     }
   };
 
@@ -137,8 +140,8 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-
-  const targetUrl = new URL(event.notification?.data?.url || "/", self.location.origin).href;
+  const scopeBase = self.registration.scope || self.location.href;
+  const targetUrl = new URL(event.notification?.data?.url || "./", scopeBase).href;
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
@@ -148,10 +151,10 @@ self.addEventListener("notificationclick", (event) => {
           return client.focus();
         }
       }
-
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);
       }
+      return undefined;
     })
   );
 });
