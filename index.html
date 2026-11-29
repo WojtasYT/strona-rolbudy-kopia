@@ -2,33 +2,66 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rolbuda - nieformalna strona szkolna</title>
-  <meta name="description" content="Niezależny portal społeczności Rolniczoka. Sprawdź w wygodny sposób istotne informacje i zastępstwa dla uczniów PZS2Pszczyna." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Rolbuda OS · Nieformalny Portal PZS 2 Pszczyna</title>
+  <meta name="description" content="Niezależny portal i aplikacja PWA społeczności Rolniczoka (PZS 2 Pszczyna). Zastępstwa zsynchronizowane z planem, dzwonki na żywo, radar wolnych sal, busy Szymanowskiego i narzędzia ucznia." />
+  <meta name="theme-color" content="#0b1322" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
+  <script src="engine/seedData.js" defer></script>
+  <script src="engine/knowledge.js" defer></script>
+  <script src="engine/scanner.js" defer></script>
+  <script src="engine/examLab.js" defer></script>
+  <script src="engine/toolkit.js" defer></script>
+  <script src="engine/canvasFX.js" defer></script>
   <script src="script.js" defer></script>
-  <link rel="icon" type="image/x-icon" href="assets/favicon.png">
-  <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <header class="topbar">
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#start" aria-label="Powrót na górę strony">
-        <img src="assets/logo-rolbudy.png" alt="Logo Rolbudy" class="brand-mark">
+        <img src="assets/logo-rolbudy.png" alt="Herb Rolbudy" class="brand-mark" width="48" height="48" />
         <div class="brand-text">
-          <strong>Rolbuda - PZS 2 Pszczyna</strong>
-          <span>Nowa, fanowska wersja szkolnej strony.</span>
+          <strong>Rolbuda <span class="brand-tag">OS · 4Ti</span></strong>
+          <span>PZS 2 Pszczyna · Społeczność Rolniczoka</span>
         </div>
       </a>
 
-      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Zmień motyw">
-        <span class="theme-toggle-icon">🌙</span>
-      </button>
-		
-      <nav class="nav" aria-label="Nawigacja">
-        <a href="#najwazniejsze">Najważniejsze</a>
-        <a href="#aktualnosci">Aktualności</a>
+      <div class="topbar-telemetry">
+        <button id="liveBellPill" class="telemetry-pill bell-pill" type="button" title="Status dzwonków i symulator czasu">
+          <span class="pulse-dot" id="bellPulseDot"></span>
+          <span id="liveBellText">Ładowanie dzwonka...</span>
+        </button>
+
+        <button id="activeClassPill" class="telemetry-pill class-pill" type="button" title="Zmień swoją klasę">
+          <span>🎓</span>
+          <strong id="headerClassLabel">Wybierz klasę</strong>
+        </button>
+
+        <button id="cmdTrigger" class="telemetry-pill cmd-pill" type="button" aria-label="Otwórz wyszukiwarkę i paletę poleceń">
+          <span>⌕ Szukaj</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <button id="soundToggle" class="icon-action-btn" type="button" aria-label="Przełącz dźwięki interfejsu" title="Mikrodźwięki interfejsu i dzwonka">
+          <span id="soundToggleIcon">🔇</span>
+        </button>
+
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Zmień motyw kolorystyczny" title="Zmień motyw (Jasny / Nocny / Terminal 4Ti / Złoty Kłos)">
+          <span class="theme-toggle-icon">🌙</span>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Nawigacja główna">
         <a href="#zastepstwa">Zastępstwa</a>
+        <a href="#plan">Plan 2.0</a>
+        <a href="#kampus">Kampus i Sale</a>
+        <a href="#aktualnosci">Busy i Newsy</a>
+        <a href="#narzedzia">Lab Ucznia</a>
         <a href="#kontakt">Kontakt</a>
       </nav>
     </div>
@@ -39,38 +72,68 @@
       <div class="hero-bg"></div>
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1>Strona szkolna PZS2 Rolbuda.</h1>
-          <p>
-            Fanowska strona rolbudy zainicjowana przez ziutków z 4Ti
+          <div class="eyebrow-row">
+            <span class="eyebrow" id="networkBadge">
+              <span class="status-led online" id="networkLed"></span>
+              <span id="networkText">Połączono z API Rolbudy</span>
+            </span>
+            <span class="eyebrow eyebrow-accent" id="schoolYearBadge">Rok 2026/2027</span>
+          </div>
+
+          <h1>Rolbuda nowej generacji.</h1>
+          <p class="hero-lead">
+            Niezależny ekosystem szkolny PZS 2 w Pszczynie zainicjowany przez ziutków z <strong>4Ti</strong>. Zastępstwa wtopione prosto w plan lekcji, dzwonki co do sekundy, radar wolnych sal w Głównym i Internacie oraz busy z Szymanowskiego.
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#najwazniejsze">Wejdź do najważniejszych</a>
-            <a class="btn btn-secondary" href="#zastepstwa">Podgląd zastępstw</a>
+            <a class="btn btn-primary" href="#zastepstwa">⚡ Sprawdź zastępstwa</a>
+            <a class="btn btn-secondary" href="#plan">📘 Otwórz Plan 2.0</a>
+            <button class="btn btn-secondary" type="button" id="heroCmdBtn">⌕ Szukaj sali / nauczyciela</button>
           </div>
 
-          <div class="hero-meta">
-            <div class="meta-card">
-              <strong>01</strong>
-              <span>Duże kafelki, zamiast anachronistycznych linków.</span>
-            </div>
-            <div class="meta-card">
-              <strong>02</strong>
-              <span>Stronę możesz pobrać jako aplikację (PWA), dodaj do ekranu głównego.</span>
-            </div>
-            <div class="meta-card">
-              <strong>03</strong>
-              <span>Strona i aplikacja może działać offline, ale bez aktualizacji zastępstw.</span>
-            </div>
+          <div id="tacticalDeck" class="tactical-deck" aria-live="polite">
+            <div class="tactical-loading">Synchronizacja telemetrii dnia szkolnego...</div>
+          </div>
+
+          <div class="sim-bar" id="simBar">
+            <span class="sim-label">⏱️ Czas:</span>
+            <button type="button" class="sim-chip active" data-sim-preset="real">Na żywo</button>
+            <button type="button" class="sim-chip" data-sim-preset="fri-break">Pt 10:40 · Długa przerwa</button>
+            <button type="button" class="sim-chip" data-sim-preset="fri-l4">Pt 11:05 · Lek. 4</button>
+            <button type="button" class="sim-chip" data-sim-preset="mon-l1">Pon 08:15 · Lek. 1</button>
+            <button type="button" class="sim-chip" data-sim-bell="1" title="Odsłuchaj syntezę dzwonka">🔔 Test dzwonka</button>
           </div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual">
           <div class="visual-shell">
             <div class="hero-image" id="heroImage"></div>
             <div class="art-overlay"></div>
-            <div class="floating-badge">
-              <strong>Rolniczok</strong>
+
+            <button type="button" class="hero-hotspot hs-main" data-hero-hotspot="main" title="Sprawdź sale w Budynku Głównym">
+              <span class="hs-ping"></span>
+              <span>🏫 Główny · 31k / 41k</span>
+            </button>
+
+            <button type="button" class="hero-hotspot hs-internat" data-hero-hotspot="internat" title="Sprawdź pracownie w Internacie">
+              <span class="hs-ping"></span>
+              <span>🏢 Internat · i222k</span>
+            </button>
+
+            <button type="button" class="hero-hotspot hs-pizza" data-hero-hotspot="pizza" title="Easter Egg 4Ti — uruchom Pizza Rush!">
+              <span class="hs-ping hs-ping-warm"></span>
+              <span>🍕 Pizza na trawie</span>
+            </button>
+
+            <div class="floating-badge" id="heroFloatingHud">
+              <div class="fb-top">
+                <strong id="heroHudTitle">Rolniczok · Szymanowskiego 12</strong>
+                <span class="fb-tag" id="heroHudBadge">PWA Ready</span>
+              </div>
+              <span id="heroHudDesc">Wybierz swoją klasę, aby odblokować spersonalizowany bilans dnia, okienek i busów powrotnych.</span>
+              <div class="fb-progress">
+                <div class="fb-progress-bar" id="heroBellProgress" style="width: 0%"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -80,72 +143,174 @@
     <section class="section" id="najwazniejsze">
       <div class="section-head">
         <div>
-          <h2>Najważniejsze dla uczniów</h2>
-          <p>Tu powinny być rzeczy najczęściej używane. Zamiast małych linków po prawej — normalna, wygodna ścieżka.</p>
+          <h2>Centrum Dowodzenia Ucznia</h2>
+          <p>Nieliniowy skrót do wszystkiego, po co wchodzisz na stronę szkoły w biegu między Głównym, Internatem a przystankiem.</p>
+        </div>
+        <div class="quick-portals">
+          <a class="portal-chip" href="https://uonetplus.vulcan.net.pl/powiatpszczynski" target="_blank" rel="noopener noreferrer">📓 e-Dziennik VULCAN ↗</a>
+          <a class="portal-chip" href="https://pzs2pszczyna.pl/o-szkole/spacer" target="_blank" rel="noopener noreferrer">🧭 Wirtualny Spacer ↗</a>
+          <a class="portal-chip" href="https://pzs2pszczyna.pl" target="_blank" rel="noopener noreferrer">🏛️ Oficjalna PZS2 ↗</a>
         </div>
       </div>
 
-      <div class="cards">
-        <a class="card" href="#zastepstwa">
-          <div class="icon">🗓️</div>
-          <h3>Zastępstwa</h3>
-          <p>Szybki podgląd dzisiejszych zmian bez pobierania PDF-a.</p>
+      <div class="cards bento-cards">
+        <a class="card card-interactive" href="#zastepstwa">
+          <div class="card-top-row">
+            <div class="icon">⚡</div>
+            <span class="card-live-stat" id="bentoSubStat">Sprawdzam...</span>
+          </div>
+          <h3>Zastępstwa PRO</h3>
+          <p>Twój osobisty bilans zmian, mapa całej szkoły, nieobecni nauczyciele oraz kopiowanie raportu na Messengera klasy.</p>
         </a>
-        <a class="card" href="#plan">
-          <div class="icon">📘</div>
-          <h3>Plan lekcji</h3>
-          <p>W tym samym stylu: prosto, czytelnie i bez klikania w mikrolinki.</p>
+
+        <a class="card card-interactive" href="#plan">
+          <div class="card-top-row">
+            <div class="icon">📘</div>
+            <span class="card-live-stat" id="bentoPlanStat">Plan 2.0</span>
+          </div>
+          <h3>Interaktywny Plan</h3>
+          <p>Pełne nazwy przedmiotów, podział na grupy, podświetlenie odwołań na siatce, dekoder sal i własne przypinki sprawdzianów.</p>
         </a>
-        <a class="card" href="#aktualnosci">
-          <div class="icon">✨</div>
-          <h3>Ogłoszenia</h3>
-          <p>Najważniejsze komunikaty na górze, bez konieczności przewijania przez stare moduły.</p>
+
+        <a class="card card-interactive" href="#kampus">
+          <div class="card-top-row">
+            <div class="icon">🛰️</div>
+            <span class="card-live-stat" id="bentoCampusStat">46 klas</span>
+          </div>
+          <h3>Wolne Sale i Nauczyciele</h3>
+          <p>Interaktywny schemat Głównego, Internatu i Basenu. Sprawdź wolne sale, gdzie uczy dany nauczyciel i porównaj plan z kumplem.</p>
         </a>
-        <a class="card" href="#kontakt">
-          <div class="icon">☎️</div>
-          <h3>Kontakt</h3>
-          <p>Najpotrzebniejsze dane szkoły w jednym miejscu, bez szukania w menu po lewej.</p>
+
+        <a class="card card-interactive" href="#narzedzia">
+          <div class="card-top-row">
+            <div class="icon">🧪</div>
+            <span class="card-live-stat" id="bentoToolsStat">5 modułów</span>
+          </div>
+          <h3>Lab Przetrwania 4Ti</h3>
+          <p>Kalkulator progu 50% frekwencji, symulator średniej ważonej, odliczanie do matury i INF.03 oraz gra Pizza Rush.</p>
         </a>
+      </div>
+    </section>
+
+    <section class="section" id="zastepstwa">
+      <div class="section-head sub-section-head">
+        <div>
+          <h2>Zastępstwa i Puls Szkoły</h2>
+          <p>Wielowymiarowy silnik zastępstw połączony z planem lekcji Twojej klasy i grupy.</p>
+        </div>
+        <div class="sub-head-meta">
+          <span id="subDate" class="sub-date">Ładowanie daty...</span>
+          <a id="subPdfLink" class="portal-chip hidden" href="https://pzs2pszczyna.pl" target="_blank" rel="noopener noreferrer">📄 Oryginalny PDF ↗</a>
+        </div>
+      </div>
+
+      <div class="panel sub-master-panel">
+        <div class="panel-header sub-summary-header">
+          <div class="sub-ai-wrap">
+            <span class="ai-kicker">ANALIZA DLA CIEBIE</span>
+            <h3 id="aiSummary">Ładowanie podsumowania...</h3>
+            <span id="subStatus" class="sr-only" aria-live="polite">Ładowanie zastępstw...</span>
+          </div>
+
+          <div class="sub-header-actions">
+            <button id="shareSubsBtn" class="btn btn-secondary btn-sm" type="button" title="Skopiuj gotowe podsumowanie na grupę klasową">
+              📋 Kopiuj dla klasy
+            </button>
+            <button id="subToggle" class="btn btn-secondary btn-sm" type="button">
+              + Obserwuj klasy
+            </button>
+          </div>
+        </div>
+
+        <div class="sub-view-bar">
+          <div class="pill-group" role="tablist" aria-label="Widok zastępstw">
+            <button type="button" class="pill-btn active" data-sub-view="personal">🎯 Twoja klasa i skrót</button>
+            <button type="button" class="pill-btn" data-sub-view="heatmap">🗺️ Mapa wszystkich klas</button>
+            <button type="button" class="pill-btn" data-sub-view="teachers">👩‍🏫 Według nauczycieli</button>
+            <button type="button" class="pill-btn" data-sub-view="raw">📜 Pełny komunikat</button>
+          </div>
+          <div class="sub-quick-stats">
+            <span class="sub-stat-chip">Klasa: <strong id="subMyClass">—</strong></span>
+            <span class="sub-stat-chip" id="subCount">Ładowanie...</span>
+          </div>
+        </div>
+
+        <div id="substitutionsList" class="substitutions-list"></div>
+      </div>
+    </section>
+
+    <section class="section" id="plan">
+      <div class="section-head">
+        <div>
+          <h2>Plan Lekcji 2.0</h2>
+          <p>Kliknij dowolną lekcję w siatce, aby sprawdzić budynek, piętro, czas przejścia, nauczyciela lub przypiąć sprawdzian.</p>
+        </div>
+        <div class="plan-head-tools">
+          <button type="button" class="portal-chip" id="toggleDecodeSubjects" aria-pressed="true">🔤 Pełne nazwy przedmiotów</button>
+          <button type="button" class="portal-chip" id="exportPlanIcsBtn">📅 Eksport .ics</button>
+          <button type="button" class="portal-chip" id="printPlanBtn">🖨️ Drukuj</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="plan-header-left">
+            <h3>Wybór oddziału i grupy</h3>
+            <div class="sector-pills pill-group" id="classSectorFilter">
+              <button type="button" class="pill-btn active" data-sector="ALL">Wszystkie</button>
+              <button type="button" class="pill-btn" data-sector="LO">IV LO</button>
+              <button type="button" class="pill-btn" data-sector="TECH">Technikum</button>
+              <button type="button" class="pill-btn" data-sector="BS">Branżowa</button>
+            </div>
+          </div>
+          <span id="planStatus" class="plan-status-badge">Gotowe</span>
+        </div>
+
+        <div class="plan-picker-area">
+          <div id="classList" class="class-list"></div>
+          <div id="classProfileBanner" class="class-profile-banner"></div>
+        </div>
+
+        <div id="planPreview" class="plan-preview-wrap"></div>
+      </div>
+    </section>
+
+    <section class="section" id="kampus">
+      <div class="section-head">
+        <div>
+          <h2>Radar Kampusu · Wolne Sale · Nauczyciele · Porównywarka</h2>
+          <p>Żywa macierz wszystkich 46 oddziałów PZS 2. Znajdź pustą salę na okienko, zlokalizuj nauczyciela po kodzie lub porównaj swój dzień ze znajomymi.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="matrixMount">
+        <div class="panel-loading-pad">Inicjalizacja skanera kampusu PZS2...</div>
       </div>
     </section>
 
     <section class="section" id="aktualnosci">
       <div class="section-head">
         <div>
-          <h2>Aktualności</h2>
-          <p>Tu znajdują się nowości szkolne oraz tego typu pierdółki.</p>
+          <h2>Aktualności i Szybki Terminal</h2>
+          <p>Oficjalne wieści z życia Rolniczoka oraz odjazdy busów z ul. Szymanowskiego, rozkład dzwonków i strefa kadry.</p>
         </div>
       </div>
 
       <div class="split">
         <div class="panel">
           <div class="panel-header">
-            <h3>Co nowego, w tej rolbudzie?</h3>
+            <h3>Co nowego w Rolbudzie?</h3>
+            <input type="search" id="newsSearchInput" class="news-search-input" placeholder="Filtruj aktualności..." aria-label="Filtruj aktualności" />
           </div>
-          <div class="announcement-list">
+
+          <div class="announcement-list" id="announcementList">
             <article class="announcement">
-              <div class="date-pill">04<br/>2026</div>
+              <div class="date-pill">2026<br/>PZS2</div>
               <div>
-                <strong>Nowa strona szkoły w budowie</strong>
-                <p>Pozdro z 3Ti!</p>
+                <strong>Ładowanie aktualności szkolnych...</strong>
+                <p>Pobieramy świeże wpisy prosto z serwisu PZS 2 Pszczyna.</p>
               </div>
-              <div class="chip">ważne</div>
-            </article>
-            <article class="announcement">
-              <div class="date-pill">04<br/>2026</div>
-              <div>
-                <strong>Zastępstwa i plan lekcji w jednym, prostym miejscu</strong>
-                <p>Docelowo uczniowie nie będą musieli szukać PDF-ów ani przeklikiwać się przez stary interfejs, ez.</p>
-              </div>
-              <div class="chip">uczniowie</div>
-            </article>
-            <article class="announcement">
-              <div class="date-pill">04<br/>2026</div>
-              <div>
-                <strong>Wersja mobilna ma być równie dobra</strong>
-                <p>Układ od początku jest responsywny, więc mobilnie nie będzie wyglądało jak miniatura starej strony.</p>
-              </div>
-              <div class="chip">mobile</div>
+              <div class="chip">info</div>
             </article>
           </div>
 
@@ -154,14 +319,15 @@
               Pokaż więcej
             </button>
           </div>
-        
         </div>
+
         <div class="panel quick-panel" id="quickPanel">
           <div class="panel-header quick-panel-header">
-            <h3>Krótki skrót</h3>
-            <select id="quickPanelMode" class="quick-panel-select" aria-label="Wybierz szybki panel">
-              <option value="buses">Busy</option>
-              <option value="teachers">Dla nauczycieli</option>
+            <h3>Szybki Terminal</h3>
+            <select id="quickPanelMode" class="quick-panel-select" aria-label="Wybierz tryb szybkiego panelu">
+              <option value="buses">🚌 Busy na żywo</option>
+              <option value="bells">🔔 Dzwonki i przerwy</option>
+              <option value="teachers">🎓 Strefa nauczyciela</option>
             </select>
           </div>
 
@@ -180,73 +346,57 @@
         </div>
       </div>
     </section>
-	<section class="section" id="zastepstwa">
-	  <div class="section-head sub-section-head">
-		<div>
-		  <h2>Zastępstwa</h2>
-		  <p>Własny, czytelny widok zastępstw z podświetleniem Twojej klasy.</p>
-		</div>
-		<span id="subDate" class="sub-date"></span>
-	  </div>
-		<div class="panel-header sub-summary-header">
-		  <h3 id="aiSummary">Ładowanie podsumowania...</h3>
-		  <span id="subStatus" class="sr-only" aria-live="polite">Ładowanie zastępstw...</span>
-		</div>
 
-		<div id="substitutionsList" class="substitutions-list"></div>
+    <section class="section" id="narzedzia">
+      <div class="section-head">
+        <div>
+          <h2>Laboratorium Ucznia i Strefa 4Ti</h2>
+          <p>Praktyczne kalkulatory przetrwania semestru, przypinki sprawdzianów, odliczanie do egzaminów i przerwowa mini-gra.</p>
+        </div>
+      </div>
 
-		<div style="padding: 0 20px 20px;">
-		  <button id="subToggle" class="btn btn-secondary" type="button">
-			Dodaj inne klasy
-		  </button>
-		</div>
-	  </div>
-	</section>
-	<section class="section" id="plan">
-	  <div class="section-head">
-		<div>
-		  <h2>Plan lekcji</h2>
-		  <p>Wybierz klasę, a plan wczyta się w nowym, czytelnym widoku.</p>
-		</div>
-	  </div>
-	
-	  <div class="panel">
-		<div class="panel-header">
-		  <h3>Wybierz klasę</h3>
-		  <span id="planStatus">Gotowe</span>
-		</div>
-
-		<div style="padding: 18px 20px; display:grid; gap:14px;">
-<div id="classList" class="class-list"></div>
-		</div>
-
-		<div id="planPreview" style="padding: 0 20px 20px;"></div>
-	  </div>
-	</section>
+      <div class="panel" id="toolkitMount">
+        <div class="panel-loading-pad">Ładowanie narzędzi ucznia...</div>
+      </div>
+    </section>
 
     <section class="section" id="kontakt">
       <div class="section-head">
         <div>
-          <h2>Kontakt</h2>
-          <p>Tutaj znajdują się informacje kontaktowe z oficjalnego źródła.</p>
+          <h2>Kontakt i Dane Oficjalne</h2>
+          <p>Zweryfikowane dane Powiatowego Zespołu Szkół nr 2 im. Karola Miarki w Pszczynie.</p>
         </div>
       </div>
 
       <div class="cards contact-cards">
         <div class="card">
           <div class="icon">📍</div>
-          <h3>Adres</h3>
-          <p>Szymanowskiego 12, 43-200 Pszczyna.</p>
+          <h3>Adres i Kampus</h3>
+          <p>ul. Szymanowskiego 12, 43-200 Pszczyna (Osiedle Kępa). Kampus z Budynkiem Głównym, Internatem i krytą pływalnią.</p>
+          <div class="contact-links">
+            <a href="https://www.google.com/maps/search/?api=1&query=Szymanowskiego+12+43-200+Pszczyna" target="_blank" rel="noopener noreferrer">Otwórz w Mapach ↗</a>
+            <a href="https://pzs2pszczyna.pl/o-szkole/spacer" target="_blank" rel="noopener noreferrer">Wirtualny spacer ↗</a>
+          </div>
         </div>
+
+        <div class="card">
+          <div class="icon">☎️</div>
+          <h3>Telefony i Sekretariat</h3>
+          <p>Sekretariat czynny od poniedziałku do piątku w godzinach <strong>07:00–15:00</strong>.</p>
+          <div class="contact-links">
+            <a href="tel:+48322103463">+48 32 210 34 63</a>
+            <a href="tel:+48322103739">+48 32 210 37 39</a>
+          </div>
+        </div>
+
         <div class="card">
           <div class="icon">✉️</div>
-          <h3>E-mail</h3>
-          <p>Numer telefonu: +48 322103463</p>
-        </div>
-        <div class="card">
-          <div class="icon">🕒</div>
-          <h3>Godziny</h3>
-          <p>07:00–15:00</p>
+          <h3>E-mail i e-Doręczenia</h3>
+          <p>Oficjalna skrzynka kontaktowa szkoły oraz adres do e-Doręczeń publicznych:</p>
+          <div class="contact-links">
+            <a href="mailto:sekretariat@pzs2pszczyna.pl">sekretariat@pzs2pszczyna.pl</a>
+            <span class="edoreczenia-code">AE:PL-30021-95929-CERJH-27</span>
+          </div>
         </div>
       </div>
     </section>
@@ -254,21 +404,70 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <div>© 2026 Rolbuda PZS2Pszczyna · strona dla uczniów</div>
-      <div>Fanowski projekt dwóch delikwentów z 4Ti.</div>
+      <div>
+        <strong>© 2026 Rolbuda · PZS 2 Pszczyna</strong>
+        <span>Nieformalny portal społeczności uczniowskiej · działa także offline jako PWA</span>
+      </div>
+      <div class="footer-right">
+        <span>Fanowski projekt dwóch delikwentów z <strong>4Ti</strong> · podkręcony do granic możliwości.</span>
+      </div>
     </div>
   </footer>
+
+  <nav class="mobile-dock" id="mobileDock" aria-label="Szybki dok mobilny">
+    <a href="#start" class="dock-item active" data-dock-link="#start">
+      <span>⚡</span>
+      <small>HUD</small>
+    </a>
+    <a href="#zastepstwa" class="dock-item" data-dock-link="#zastepstwa">
+      <span>🗓️</span>
+      <small>Zmiany</small>
+    </a>
+    <a href="#plan" class="dock-item" data-dock-link="#plan">
+      <span>📘</span>
+      <small>Plan</small>
+    </a>
+    <a href="#kampus" class="dock-item" data-dock-link="#kampus">
+      <span>🛰️</span>
+      <small>Sale</small>
+    </a>
+    <a href="#narzedzia" class="dock-item" data-dock-link="#narzedzia">
+      <span>🧪</span>
+      <small>Lab</small>
+    </a>
+  </nav>
+
+  <div id="cmdModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Paleta szybkiego wyszukiwania">
+    <div class="modal-box cmd-box">
+      <div class="cmd-input-row">
+        <span>⌕</span>
+        <input type="search" id="cmdInput" placeholder="Wpisz klasę (4Ti), kod nauczyciela (SL, MR), salę (i222k, 31k), motyw lub narzędzie..." autocomplete="off" />
+        <button type="button" class="chip-btn" id="cmdCloseBtn">ESC</button>
+      </div>
+      <div id="cmdResults" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <div id="lessonModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+    <div class="modal-box lesson-modal-box">
+      <div class="lesson-modal-head">
+        <h3 id="lessonModalTitle">Szczegóły lekcji</h3>
+        <button type="button" class="chip-btn" id="lessonModalClose">Zamknij ✕</button>
+      </div>
+      <div id="lessonModalBody" class="lesson-modal-body"></div>
+    </div>
+  </div>
 
   <div id="notificationPrompt" class="notification-prompt hidden" role="dialog" aria-modal="true" aria-labelledby="notificationPromptTitle" aria-describedby="notificationPromptDesc">
     <div class="notification-prompt-card">
       <div class="notification-prompt-top">
-        <img src="assets/icon-192.png" alt="" class="notification-prompt-icon">
+        <img src="assets/icon-192.png" alt="" class="notification-prompt-icon" />
         <div>
           <strong id="notificationPromptTitle">Rolbuda</strong>
           <span>Powiadomienia z aplikacji</span>
         </div>
       </div>
-      <p id="notificationPromptDesc">Włącz nieinwazyjne powiadomienia o nowych zastępstwach dla Twojej klasy oraz odjazdach wybranych busów (kliknij na busa).</p>
+      <p id="notificationPromptDesc">Włącz nieinwazyjne powiadomienia o nowych zastępstwach dla Twojej klasy oraz odjazdach ulubionych busów (kliknij na busa).</p>
       <div class="notification-prompt-preview" aria-hidden="true">
         <div class="notification-preview-dot"></div>
         <div>
@@ -285,17 +484,27 @@
     </div>
   </div>
 
-  <div id="classModal" class="modal hidden">
-  <div class="modal-box">
-    <h2>Wybierz swoją klasę</h2>
-    <p>Wybierz swoją aktualną klasę na rok szkolny.</p>
+  <div id="classModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="classModalTitle">
+    <div class="modal-box class-modal-box">
+      <div class="class-modal-brand">
+        <img src="assets/logo-rolbudy.png" alt="" width="44" height="44" />
+        <div>
+          <h2 id="classModalTitle">Witaj w Rolbudzie</h2>
+          <p>Wybierz swoją klasę na rok szkolny <strong id="modalSchoolYearText">2026/2027</strong>, aby spersonalizować plan, zastępstwa i bilans dnia.</p>
+        </div>
+      </div>
 
-    <select id="modalClassSelect"></select>
+      <select id="modalClassSelect" class="class-select" aria-label="Wybierz swoją klasę"></select>
 
-    <div class="modal-actions">
-      <button id="modalConfirm" class="btn btn-primary">Zapisz</button>
+      <div class="modal-quick-picks" id="modalQuickPicks"></div>
+
+      <div class="modal-actions">
+        <button id="modalSkip" class="btn btn-secondary" type="button">Przeglądaj bez klasy</button>
+        <button id="modalConfirm" class="btn btn-primary" type="button">Zapisz i uruchom</button>
+      </div>
     </div>
   </div>
-</div>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 </body>
 </html>
